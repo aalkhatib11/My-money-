@@ -33,6 +33,7 @@ small{color:#666}.link{background:none;border:0;color:#1f4e78;text-decoration:un
 <div class="card"><b>Expenses from salary to salary</b><ul id="per"></ul></div>
 <div class="card"><b>Money lent</b><div class="two"><div>Other out<br><b id="lo">0</b></div><div>Other in<br><b id="li">0</b></div><div>Still to come back<br><b id="owe">0</b></div></div></div>
 <div class="card"><b>History</b><ul id="list"></ul></div>
+<div class="card"><div class="row"><button id="share" style="background:#1b7f3b">Send summary to WhatsApp</button></div></div>
 <div class="card"><button class="link" id="save">Download backup</button>
 <button class="link" id="load">Restore backup</button><input id="file" type="file" accept=".json" hidden>
 <button class="link" id="clear">Delete all</button></div>
@@ -75,6 +76,13 @@ var t={n:$("note").value.trim()||(other?(kind>0?"Paid back to me":"Lent"):kind>0
 if(kind===0)t.r=c;else{t.c=kind*c;if(other)t.o=1}items.push(t);
 $("amt").value="";$("note").value="";store();draw()}
 $("in").onclick=function(){add(1)};$("out").onclick=function(){add(-1)};$("left").onclick=function(){add(0)};$("oin").onclick=function(){add(1,true)};$("oout").onclick=function(){add(-1,true)};$("date").value=today();
+function summary(){function v(i){return $(i).textContent}
+var t="My Money - "+show(today())+"\nMoney I have now: "+v("bal")+"\nSalary received: "+v("ti")+"\nTotal expenses: "+v("te")+"\n\nExpenses from salary to salary:";
+Array.prototype.forEach.call($("per").children,function(li){var a=li.firstChild;t+="\n"+a.firstChild.textContent+"\n  "+a.lastChild.textContent+" "+li.lastChild.textContent});
+return t+"\n\nOther out (lent): "+v("lo")+"\nOther in (paid back): "+v("li")+"\nStill to come back: "+v("owe")}
+$("share").onclick=function(){var t=summary();
+function wa(){location.href="https://wa.me/?text="+encodeURIComponent(t)}
+if(navigator.share)navigator.share({text:t}).catch(function(e){if(e.name!=="AbortError")wa()});else wa()};
 $("save").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(items)],{type:"application/json"}));a.download="my-money-backup.json";a.click()};
 $("load").onclick=function(){$("file").click()};
 $("file").onchange=function(){var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!Array.isArray(d)||!d.every(function(t){return (Number.isFinite(t.c)||Number.isFinite(t.r))&&typeof t.d==="string"}))throw 1;
